@@ -122,7 +122,13 @@ tools/                本機伺服器與地理資料產生程式
 
 ## 授權與資料來源
 
+歡迎老師直接使用、修改和分享，不需要另外詢問。
+
+- **程式碼**：[MIT](LICENSE)
+- **教材內容**（導覽文字、對話、情境、教學指南）：[CC BY 4.0](LICENSE-CONTENT.md)，請標示出處
+
+以下第三方資料與程式庫依各自的授權：
+
 - 地圖資料 © [OpenStreetMap](https://www.openstreetmap.org/copyright) 貢獻者，採 ODbL 授權。`assets/geo/` 為其衍生資料，再利用時請保留標示。
 - 高程：[Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)（SRTM 等來源）
 - Three.js、Tone.js：MIT。GSAP：[Standard License](https://gsap.com/standard-license)
-- 本專案程式與教材的授權方式，請由專案擁有者決定後補上 `LICENSE` 檔案。
