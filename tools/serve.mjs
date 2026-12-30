@@ -1,0 +1,5 @@
+// 本機預覽：node tools/serve.mjs  → http://localhost:8080
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize, dirname, sep } from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = normalize(join(dirname(fileURLToPath(import.meta.url)), '..')), port = process.env.PORT || 8080;
+const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.bin': 'application/octet-stream' };
+createServer(async (q, s) => { try { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = normalize(join(root, p)); if (!f.startsWith(root + sep)) throw 0; const b = await readFile(f); s.writeHead(200, { 'content-type': T[extname(f)] || 'text/plain; charset=utf-8', 'cache-control': 'no-cache' }); s.end(b); } catch { s.writeHead(404); s.end('404'); } }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));

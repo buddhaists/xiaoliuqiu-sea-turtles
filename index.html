@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>飛越小琉球：海龜棲地生態導覽與海洋保育</title>
+<meta name="description" content="以真實海岸線與地形建立的小琉球 3D 互動導覽，認識綠蠵龜、珊瑚礁棲地與海洋保育行動。">
+<meta name="theme-color" content="#0d3138">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script>
+<script defer src="vendor/gsap.min.js"></script>
+<script defer src="vendor/Tone.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body class="intro">
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM19 5.4v13.2L9.6 12z" fill="currentColor"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM5 5.4v13.2L14.4 12z" fill="currentColor"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19.5"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5M7 18h10"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h3.500L12 18V6L7.5 10zM15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 10v4h3.500L12 18V6L7.5 10zM16 10l5 5M21 10l-5 5"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.500a2.4 2.4 0 1 1 3.3 2.200c-.7.4-1 .8-1 1.700M12 16.300v.2"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.400M18.4 5.6 17 7M7 17l-1.4 1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.500A7.5 7.5 0 0 1 9.5 5 7.5 7.5 0 1 0 19 14.500z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+</svg>
+
+<canvas id="gl" aria-label="小琉球 3D 地景，可拖曳旋轉、滾輪或雙指縮放" tabindex="0"></canvas>
+<div id="labels"></div>
+<div id="vig" aria-hidden="true"></div>
+
+<header id="top">
+  <h1>飛越小琉球</h1>
+  <nav id="views" aria-label="視角">
+    <button data-v="island">全島</button><button data-v="air">空中</button><button data-v="coast">海岸</button><button data-v="dive">水下</button>
+  </nav>
+  <div class="tools">
+    <button id="bDay" title="切換日夜"><svg><use href="#i-sun"/></svg><span class="sr">切換日夜</span></button>
+    <button id="bSound" title="聲音" aria-expanded="false" aria-controls="soundPop"><svg><use href="#i-sound"/></svg><span class="sr">聲音設定</span></button>
+    <button id="bHelp" title="操作說明"><svg><use href="#i-help"/></svg><span class="sr">操作說明</span></button>
+  </div>
+</header>
+<div id="soundPop" class="pop" hidden>
+  <label class="row">全部靜音<input type="checkbox" id="mute" class="sw"></label>
+  <label class="row">導覽語音<input type="checkbox" id="voice" class="sw" checked></label>
+  <label for="vol">音量</label><input type="range" id="vol" min="0" max="1" step=".05" value=".7">
+  <p id="voiceInfo" class="note"></p>
+</div>
+
+<div id="mini"><canvas id="miniMap" role="img" aria-label="海龜目擊熱區與航線圖"></canvas><p><b id="miniPos">全島</b><span>熱區為教學模擬</span></p></div>
+
+<aside id="dock" aria-label="導覽面板">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="st" aria-controls="p-st"><svg><use href="#i-map"/></svg>站點</button>
+    <button role="tab" data-t="info" aria-controls="p-info"><svg><use href="#i-book"/></svg>本站</button>
+    <button role="tab" data-t="mon" aria-controls="p-mon"><svg><use href="#i-gauge"/></svg>監測</button>
+    <button role="tab" data-t="task" aria-controls="p-task"><svg><use href="#i-flag"/></svg>任務</button>
+    <button id="dockClose" title="收合面板"><svg><use href="#i-close"/></svg><span class="sr">收合面板</span></button>
+  </div>
+  <div class="body">
+    <section id="p-st" role="tabpanel"></section>
+    <section id="p-info" role="tabpanel" hidden></section>
+    <section id="p-mon" role="tabpanel" hidden>
+      <div class="blk"><h3>目擊熱區與航線雷達</h3><canvas id="bigMap" role="img" aria-label="海龜目擊熱區與航線圖，點選站點可前往"></canvas>
+        <p class="legend"><span>目擊密度 低</span><i></i><span>高</span></p><p class="note" id="mapNote">教學模擬。點地圖上的站點可以前往。</p></div>
+      <div class="blk"><h3>海洋環境與潮汐</h3>
+        <dl class="tiles"><div><dt>海表水溫</dt><dd id="vT"></dd></div><div><dt>潮位</dt><dd id="vTide"></dd></div><div><dt>浪高</dt><dd id="vW"></dd></div><div><dt>水下能見度</dt><dd id="vVis"></dd></div></dl>
+        <div class="risk"><span>珊瑚白化風險</span><b id="vRisk"></b></div>
+        <label for="rT">海溫</label><input type="range" id="rT" min="24" max="33" step=".1" value="28">
+        <label for="rW">浪高</label><input type="range" id="rW" min=".2" max="2" step=".1" value=".6">
+        <label for="rH">時刻 <output id="oH"></output></label><input type="range" id="rH" min="0" max="24" step=".1" value="9.5">
+        <div class="seg" id="tideSeg" role="group" aria-label="潮汐"><button data-tide="auto">隨時刻</button><button data-tide="low">退潮</button><button data-tide="high">漲潮</button></div>
+        <div class="chart"><svg id="tideSvg" role="img" aria-label="一日模擬潮位曲線"></svg><div id="tideTip" hidden></div></div>
+        <p class="note">以上皆為教學模擬值，不是即時觀測，請勿用於海上活動判斷。</p></div>
+      <div class="blk"><h3>友善賞龜安全距離</h3><div class="dist" id="distBox"><b id="dVal">—</b><span id="dMsg"></span></div>
+        <div class="gauge"><i id="dBar"></i><em>5 公尺</em></div><p class="note" id="dWho"></p></div>
+      <div class="blk"><h3>個體辨識與救傷</h3><div id="faceBox"></div>
+        <dl class="tiles three"><div><dt>研究辨識個體</dt><dd>709<small>隻</small></dd></div><div><dt>其中曾受傷</dt><dd>105<small>隻</small></dd></div><div><dt>平均癒合</dt><dd>500–600<small>天</small></dd></div></dl>
+        <p class="note">2010–2024 年觀察紀錄研究，癒合天數來自 13 隻長期追蹤個體。資料來源見「操作說明」。</p>
+        <h4>常見致傷原因</h4><ul class="plain"><li>船隻螺旋槳撞擊</li><li>釣線、魚鉤與漁網纏繞</li><li>誤食塑膠等海洋廢棄物</li></ul>
+        <h4>棲地健康指數 <b id="hVal"></b></h4><div class="bar"><i id="hBar"></i></div><p class="note">教學模擬：隨海溫與你清理的海廢數量改變。</p></div>
+    </section>
+    <section id="p-task" role="tabpanel" hidden></section>
+  </div>
+</aside>
+
+<section id="player" aria-label="語音導覽">
+  <p id="sub" aria-live="off"></p>
+  <div class="ctl">
+    <div class="seg" id="mode" role="group" aria-label="導覽模式"><button data-m="auto">自動<span>導覽</span></button><button data-m="manual">手動<span>導覽</span></button></div>
+    <div class="mid"><button id="bPrev" title="上一站"><svg><use href="#i-prev"/></svg><span class="sr">上一站</span></button><button id="bPlay" title="播放或暫停"><svg><use href="#i-play"/></svg><span class="sr">播放或暫停</span></button><button id="bNext" title="下一站"><svg><use href="#i-next"/></svg><span class="sr">下一站</span></button></div>
+    <label class="rate">語速<select id="rate"><option value=".75">0.75</option><option value="1" selected>1.0</option><option value="1.25">1.25</option><option value="1.5">1.5</option></select></label>
+  </div>
+  <div id="chap" role="group" aria-label="章節"></div>
+</section>
+<section id="scene" hidden aria-live="polite"></section>
+<nav id="tabbar" aria-label="面板"><button data-t="st"><svg><use href="#i-map"/></svg>站點</button><button data-t="info"><svg><use href="#i-book"/></svg>本站</button><button data-t="mon"><svg><use href="#i-gauge"/></svg>監測</button><button data-t="task"><svg><use href="#i-flag"/></svg>任務</button></nav>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+<div id="intro">
+  <div>
+    <h2>飛越小琉球</h2>
+    <p>跟著綠蠵龜，環島飛行、潛入礁岩。看看牠們為什麼留在這裡，還有我們能怎麼幫忙。</p>
+    <div id="load"><i></i></div><p id="loadMsg">正在載入島嶼地形</p>
+    <div class="go" hidden><button id="goAuto">開始自動導覽</button><button id="goFree">自己探索</button></div>
+    <p class="fine">自動導覽約 8 到 10 分鐘，有中文語音與字幕。建議開啟聲音。</p>
+  </div>
+</div>
+<noscript>這個網站需要開啟 JavaScript 才能顯示 3D 地景。</noscript>
+</body>
+</html>
