@@ -122,10 +122,9 @@ tools/                本機伺服器與地理資料產生程式
 
 ## 授權與資料來源
 
-歡迎老師直接使用、修改和分享，不需要另外詢問。
+© 2026 David Kao。整個網站（第三方程式庫與資料除外）採用[創用 CC 姓名標示─非商業性─禁止改作 4.0 國際（CC BY-NC-ND 4.0）](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant)授權。
 
-- **程式碼**：[MIT](LICENSE)
-- **教材內容**（導覽文字、對話、情境、教學指南）：[CC BY 4.0](LICENSE-CONTENT.md)，請標示出處
+歡迎老師在課堂上使用和分享原版，不需要另外詢問。使用時請標示作者 David Kao，不得用於商業目的，也不得散布修改後的版本。完整條款見 [LICENSE](LICENSE)，署名方式見 [NOTICE.md](NOTICE.md)。
 
 以下第三方資料與程式庫依各自的授權：
 

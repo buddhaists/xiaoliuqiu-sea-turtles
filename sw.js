@@ -1,5 +1,5 @@
 // 離線快取。修改網站檔案後，請把 VERSION 加一，使用者才會取得新版。
-const VERSION = 'liuqiu-v1';
+const VERSION = 'liuqiu-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'css/style.css', 'assets/geo/terrain.bin', 'assets/geo/map.json',
   'vendor/three.module.min.js', 'vendor/three.core.min.js', 'vendor/OrbitControls.js', 'vendor/BufferGeometryUtils.js', 'vendor/gsap.min.js', 'vendor/Tone.js',
   'js/main.js', 'js/ui.js', 'js/state.js', 'js/camera.js', 'js/audio.js', 'js/narrator.js', 'js/scenarios.js', 'js/data/content.js',
